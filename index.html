@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loopy Cleaning House Decor – Prototype Document</title>
+<style>
+  :root{
+    --pink:#E0527F; --pink-light:#FDE4EC; --pink-line:#F3CAD5; --cream:#FFF8F5;
+    --ink:#141B2D; --body:#3D4452; --muted:#6B7280; --todo:#C05A00; --todo-bg:#FFF4E8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--cream);color:var(--body);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  a{color:var(--pink)}
+  .layout{display:grid;grid-template-columns:260px 1fr;max-width:1200px;margin:0 auto;gap:40px;padding:32px 24px 80px}
+  nav{position:sticky;top:24px;align-self:start;background:#fff;border:1px solid var(--pink-line);border-radius:16px;padding:20px}
+  nav h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--pink);margin:0 0 12px}
+  nav ol{margin:0;padding-left:20px;font-size:14px}
+  nav li{margin:4px 0}
+  nav a{color:var(--body);text-decoration:none}
+  nav a:hover{color:var(--pink)}
+  header.cover{background:var(--pink);color:#fff;border-radius:24px;padding:40px;position:relative;overflow:hidden;margin-bottom:32px}
+  header.cover::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.18)}
+  header.cover::before{content:"";position:absolute;right:120px;bottom:-40px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.14)}
+  .eyebrow{font-size:13px;letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+  header.cover h1{font-size:36px;line-height:1.2;margin:8px 0 12px;color:#fff}
+  header.cover p{margin:0;opacity:.95}
+  section{background:#fff;border:1px solid var(--pink-line);border-radius:16px;padding:28px 32px;margin-bottom:24px}
+  section h2{color:var(--ink);font-size:24px;margin:0 0 16px}
+  section h3{color:var(--ink);font-size:18px;margin:24px 0 8px}
+  .num{color:var(--pink);margin-right:8px}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+  th,td{border:1px solid var(--pink-line);padding:10px 12px;text-align:left;vertical-align:top}
+  th{background:var(--pink-light);color:var(--ink)}
+  .todo{color:var(--todo);background:var(--todo-bg);border:1.5px dashed var(--todo);border-radius:8px;padding:8px 12px;display:block;margin:8px 0}
+  td .todo{margin:0;padding:4px 8px}
+  .draft-banner{background:var(--todo-bg);border:1.5px dashed var(--todo);color:var(--todo);border-radius:12px;padding:12px 16px;margin-bottom:24px;font-size:14px}
+  figure{margin:16px 0}
+  figure img{width:100%;border-radius:12px;border:1px solid var(--pink-line);display:block}
+  figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+  .step{background:#fff;border:1.5px solid var(--pink-line);border-radius:12px;padding:12px 14px;font-weight:600;color:var(--ink);font-size:14px;flex:1 1 140px;text-align:center}
+  .step.hl{background:var(--pink-light);border-color:var(--pink);color:var(--pink)}
+  .arrow{color:var(--pink);font-size:20px;font-weight:700}
+  .loopnote{font-size:14px;color:var(--muted)}
+  footer{color:var(--muted);font-size:13px;text-align:center;margin-top:32px}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}nav{position:static}}
+  @media print{nav,.draft-banner{display:none}.layout{display:block}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#goal">Prototype goal</a></li>
+    <li><a href="#scope">Scope</a></li>
+    <li><a href="#flow">Player experience</a></li>
+    <li><a href="#loop">Core loop</a></li>
+    <li><a href="#rules">Rules &amp; mechanics</a></li>
+    <li><a href="#tuning">Tuning values</a></li>
+    <li><a href="#screens">Screens &amp; UI</a></li>
+    <li><a href="#assets">Art &amp; audio needs</a></li>
+    <li><a href="#kids">Kids constraints</a></li>
+    <li><a href="#test">Test plan</a></li>
+    <li><a href="#risks">Risks &amp; open questions</a></li>
+    <li><a href="#tasks">Task breakdown</a></li>
+  </ol>
+</nav>
+
+<main>
+  <div class="draft-banner">Draft. Orange dashed boxes are still to be written by the author. Remove this banner before submitting.</div>
+
+  <header class="cover">
+    <div class="eyebrow">Gameloft Saigon · Game Designer Test · Part 3</div>
+    <h1>Loopy Cleaning House Decor<br>Prototype Document: <span id="feature-name">[Key feature]</span></h1>
+    <p>Author: [Candidate name] · Version 0.1 · [Date]</p>
+  </header>
+
+  <section id="summary">
+    <h2><span class="num">1.</span>Summary</h2>
+    <span class="todo">[One paragraph: what the feature is, who it is for, what the player does.]</span>
+    <table>
+      <tr><th style="width:32%">Item</th><th>Value</th></tr>
+      <tr><td>Licence</td><td>Pororo the Little Penguin – Loopy</td></tr>
+      <tr><td>Category</td><td>Casual / Kids</td></tr>
+      <tr><td>Players</td><td>Children 3+; parents pay</td></tr>
+      <tr><td>Platform</td><td>Mobile</td></tr>
+      <tr><td>Genre / view</td><td>Cozy house decorating, top-down isometric</td></tr>
+      <tr><td>Key feature</td><td><span class="todo">[Feature to prototype]</span></td></tr>
+      <tr><td>Engine / tool</td><td><span class="todo">[Engine]</span></td></tr>
+      <tr><td>Orientation</td><td><span class="todo">[Landscape / portrait]</span></td></tr>
+    </table>
+  </section>
+
+  <section id="goal">
+    <h2><span class="num">2.</span>Prototype goal: what must it prove?</h2>
+    <table>
+      <tr><th style="width:45%">Question to answer</th><th>How we will know (success criteria)</th></tr>
+      <tr><td><span class="todo">[Q1]</span></td><td><span class="todo">[Observable result]</span></td></tr>
+      <tr><td><span class="todo">[Q2]</span></td><td><span class="todo">[Observable result]</span></td></tr>
+    </table>
+  </section>
+
+  <section id="scope">
+    <h2><span class="num">3.</span>Scope</h2>
+    <h3>In scope</h3>
+    <span class="todo">[List]</span>
+    <h3>Out of scope (do not build)</h3>
+    <span class="todo">[List]</span>
+  </section>
+
+  <section id="flow">
+    <h2><span class="num">4.</span>Player experience, step by step</h2>
+    <table>
+      <tr><th style="width:8%">Step</th><th>What the player sees</th><th>What the player does</th><th>What the game does</th></tr>
+      <tr><td>1</td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+      <tr><td>2</td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+      <tr><td>3</td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+    </table>
+  </section>
+
+  <section id="loop">
+    <h2><span class="num">5.</span>Core loop</h2>
+    <p class="loopnote">From the pitch (Part 2, core loop slide).</p>
+    <div class="flow" role="list" aria-label="Core loop">
+      <div class="step" role="listitem">Watch the chapter intro</div><span class="arrow" aria-hidden="true">→</span>
+      <div class="step" role="listitem">Choose a room</div><span class="arrow" aria-hidden="true">→</span>
+      <div class="step hl" role="listitem">Clean &amp; decorate the room</div><span class="arrow" aria-hidden="true">→</span>
+      <div class="step" role="listitem">Room cleared: earn stars</div><span class="arrow" aria-hidden="true">→</span>
+      <div class="step" role="listitem">New items go to the Collection Book</div><span class="arrow" aria-hidden="true">→</span>
+      <div class="step" role="listitem">All rooms cleared: chapter complete</div>
+    </div>
+    <p class="loopnote">↺ Rooms left: back to level select. All rooms done: next chapter (house).</p>
+    <span class="todo">[Which part of this loop the prototype covers, in 2–3 lines.]</span>
+  </section>
+
+  <section id="rules">
+    <h2><span class="num">6.</span>Rules &amp; mechanics</h2>
+    <h3>6.1 Controls</h3>
+    <p>From the pitch mock-up (Part 2):</p>
+    <ol>
+      <li>Furniture catalogue: item that need to be sorted in the room</li>
+      <li>Item dragged to the room can move around and rotate</li>
+      <li>Player tap on confirm to lock in the position or tap on the item again to open edit</li>
+    </ol>
+    <span class="todo">[Touch target size, drag tolerance, what happens on a wrong drop]</span>
+    <h3>6.2 Objects &amp; data</h3>
+    <table>
+      <tr><th>Object</th><th>Properties</th><th>Behaviour</th></tr>
+      <tr><td><span class="todo">[e.g. Furniture item]</span></td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+    </table>
+    <h3>6.3 Rules / logic</h3>
+    <span class="todo">[If/then rules: when is a room "clean", when is an item unlocked, when does it enter the Collection Book]</span>
+    <h3>6.4 Feedback</h3>
+    <span class="todo">[Success feedback: animation, sound, character reaction]</span>
+  </section>
+
+  <section id="tuning">
+    <h2><span class="num">7.</span>Tuning values</h2>
+    <table>
+      <tr><th>Parameter</th><th>Default</th><th>Range</th><th>Why</th></tr>
+      <tr><td><span class="todo">[e.g. stars per room]</span></td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+    </table>
+  </section>
+
+  <section id="screens">
+    <h2><span class="num">8.</span>Screens &amp; UI</h2>
+    <figure>
+      <img src="assets/mockup-gameplay.jpg" alt="Gameplay mock-up: isometric bedroom, furniture catalogue on the right, chapter and room label, star counter and Collection Book button">
+      <figcaption>Gameplay mock-up from the pitch. Room and furniture art are AI-generated placeholders; Loopy art to be replaced with official licence assets.</figcaption>
+    </figure>
+    <table>
+      <tr><th style="width:6%">#</th><th>Element</th><th>Function</th><th>States</th></tr>
+      <tr><td>1</td><td>Chapter / room label</td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+      <tr><td>2</td><td>Star counter</td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+      <tr><td>3</td><td>Furniture catalogue</td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+      <tr><td>4</td><td>Rotate / confirm buttons</td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+      <tr><td>5</td><td>Collection Book button</td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+    </table>
+  </section>
+
+  <section id="assets">
+    <h2><span class="num">9.</span>Art &amp; audio needs (placeholder OK)</h2>
+    <table>
+      <tr><th>Asset</th><th>Type</th><th>Count</th><th>Notes</th></tr>
+      <tr><td>Loopy</td><td>2D sprite / animation</td><td><span class="todo">[ ]</span></td><td>Placeholder allowed</td></tr>
+      <tr><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+    </table>
+  </section>
+
+  <section id="kids">
+    <h2><span class="num">10.</span>Accessibility &amp; kids constraints</h2>
+    <span class="todo">[Reading, touch targets, timers, ads/IAP in the prototype, parent gate]</span>
+  </section>
+
+  <section id="test">
+    <h2><span class="num">11.</span>Test plan</h2>
+    <span class="todo">[Who plays it, what you observe, what you measure]</span>
+  </section>
+
+  <section id="risks">
+    <h2><span class="num">12.</span>Risks &amp; open questions</h2>
+    <table>
+      <tr><th>Risk / question</th><th>Impact</th><th>How the prototype addresses it</th></tr>
+      <tr><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+    </table>
+  </section>
+
+  <section id="tasks">
+    <h2><span class="num">13.</span>Task breakdown &amp; estimate</h2>
+    <table>
+      <tr><th>Task</th><th>Owner (Prog / Art / Design)</th><th>Estimate</th></tr>
+      <tr><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
+    </table>
+  </section>
+
+  <footer>Loopy Cleaning House Decor · Prototype Document · Pororo the Little Penguin is a licence of its respective owners; assumed rights for this test.</footer>
+</main>
+</div>
+</body>
+</html>
