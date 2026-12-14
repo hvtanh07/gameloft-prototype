@@ -509,14 +509,20 @@ const cap=(c,label)=>`<span class="cap c${c}" data-nosearch><svg viewBox="0 0 10
 const SECTIONS=[
   {id:'prototype',n:'1',c:1,en:'Prototype overview',vi:'Tổng quan prototype',subs:[
     {id:'prototype-goal',n:'1.1',en:'Prototype goal',vi:'Mục tiêu prototype'},
-    {id:'scope',n:'1.2',en:'Scope',vi:'Phạm vi'},
-    {id:'game-info',n:'1.3',en:'Game info',vi:'Thông tin game'}]},
+    {id:'scope',n:'1.2',en:'Scope',vi:'Phạm vi'}]},
   {id:'game-mechanics',n:'2',c:2,en:'Game mechanics',vi:'Cơ chế trò chơi',subs:[
-    {id:'gameplay-overview',n:'2.1',en:'Gameplay overview',vi:'Tổng quan lối chơi'},
-    {id:'main-game-mechanics',n:'2.2',en:'Main game mechanics',vi:'Cơ chế chính'}]},
-  {id:'object-set--animation',n:'3',c:3,en:'Object set & animation',vi:'Đối tượng & chuyển động',subs:[
-    {id:'game-concept',n:'3.1',en:'Game concept',vi:'Ý tưởng game'},
-    {id:'core-game-object-concept',n:'3.2',en:'Core game objects',vi:'Đối tượng chính'}]},
+    {id:'level-flow',n:'2.1',en:'Level flow',vi:'Luồng một level'},
+    {id:'level-select',n:'2.2',en:'Level select',vi:'Chọn phòng'},
+    {id:'clean-phase',n:'2.3',en:'Clean phase',vi:'Dọn phòng cũ'},
+    {id:'placing-items',n:'2.4',en:'Placing items',vi:'Đặt đồ vật'},
+    {id:'item-states',n:'2.5',en:'Item states',vi:'Trạng thái đồ vật'},
+    {id:'right-wrong',n:'2.6',en:'Right spot, wrong spot & hint',vi:'Đúng chỗ, sai chỗ & hint'},
+    {id:'room-end',n:'2.7',en:'Room end & star rating',vi:'Kết thúc phòng & chấm sao'},
+    {id:'camera',n:'2.8',en:'Camera',vi:'Camera'}]},
+  {id:'object-set--animation',n:'3',c:3,en:'Rooms & objects',vi:'Phòng & đồ vật',subs:[
+    {id:'rooms',n:'3.1',en:'Rooms',vi:'Các phòng'},
+    {id:'object-types',n:'3.2',en:'Object types',vi:'Loại đồ vật'},
+    {id:'core-game-object-concept',n:'3.3',en:'Asset list',vi:'Danh sách asset'}]},
   {id:'sfx--haptics',n:'4',c:4,en:'SFX & feedback',vi:'Âm thanh & phản hồi'},
   {id:'test-plan',n:'5',c:5,en:'Test plan',vi:'Kế hoạch thử nghiệm'},
   {id:'change-note',n:'6',c:7,en:'Change note',vi:'Ghi chú thay đổi'}
@@ -954,7 +960,6 @@ function view(l){
 
   /* ===== 1. Prototype overview ===== */
   B['prototype-goal']=
-    `<p>${t('The prototype needs to prove three things.','Prototype này cần chứng minh 3 điều.')}</p>`+
     ent(t('ASMR feeling','Cảm giác ASMR'),params([
       [t('Goal','Mục tiêu'),t('The gameplay gives an ASMR feeling when cleaning a room.','Gameplay đem lại cảm giác ASMR khi dọn phòng.')],
       [t('Success','Đạt khi'),t('The player feels satisfied once the room is tidy and clean, and can feel the result of their own work.','Người chơi cảm thấy thỏa mãn sau khi căn phòng được dọn gọn gàng sạch sẽ và cảm nhận được thành quả của mình.')]
@@ -969,66 +974,151 @@ function view(l){
 
   B['scope']=
     ent(t('In the prototype','Có trong prototype'),ul([
-      t('1 chapter (1 house) with 4 rooms; each room is one level.','1 chapter (1 căn nhà) với 4 phòng tương ứng với 4 level.')
+      t('1 chapter (1 house) with 4 rooms; each room is one level: living room, bedroom, bathroom, dining room.','1 chapter (1 căn nhà) với 4 phòng tương ứng 4 level: phòng khách, phòng ngủ, phòng vệ sinh, phòng ăn.'),
+      t('Level select, clean phase, placing items, star rating and result screen.','Chọn phòng, dọn đồ cũ, xếp đồ, chấm sao và màn hình chấm điểm.'),
+      t('Unity · landscape · Pororo licence (Loopy) · children 3+.','Unity · màn hình ngang · licence Pororo (Loopy) · trẻ em 3+.')
     ]))+
     ent(t('Not in the prototype','Không có trong prototype'),ul([
-      t('Subscription','Subscription'),t('Collection Book','Collection Book'),t('Save game','Save game'),t('Settings','Setting'),t('Store','Store')
+      'Subscription','Collection Book','Save game',t('Settings','Setting'),'Store'
     ]));
-
-  B['game-info']=params([
-    [t('Licence','Licence'),'Pororo the Little Penguin – Loopy'],
-    [t('Players','Người chơi'),t('Children 3+; parents pay','Trẻ em 3+, phụ huynh trả tiền')],
-    [t('Genre','Thể loại'),t('Cozy house decorating, top-down isometric','House Cozy Decorating, top-down isometric')],
-    [t('Engine','Engine'),'Unity'],
-    [t('Orientation','Màn hình'),t('Landscape','Màn hình ngang')]
-  ]);
 
   /* ===== 2. Game mechanics ===== */
-  B['gameplay-overview']=
-    ent(t('How it plays','Cách chơi'),ul([
-      t('The player drags furniture from the catalogue into the room, moves and rotates it, then confirms to place it.','Người chơi kéo đồ nội thất từ catalogue vào phòng, di chuyển, xoay rồi xác nhận để đặt.'),
-      t('Each room is one level. Clearing all 4 rooms completes the chapter.','Mỗi phòng là một level. Dọn xong cả 4 phòng là xong chapter.')
-    ]))+
-    ent(t('Room cleared','Dọn xong phòng'),params([
-      [t('Condition','Điều kiện'),t('All items have been placed.','Đặt đủ đồ.')],
-      [t('Result','Kết quả'),t('The player is rated from 1 to 5 stars, based on where the items are put away.','Người chơi được chấm điểm theo sao từ 1 đến 5 dựa theo vị trí cất đồ.')]
-    ]));
-
-  B['main-game-mechanics']=
-    ent(t('Furniture item','Đồ nội thất'),ul([
-      t('Furniture catalogue: item that need to be sorted in the room.','Furniture catalogue: các món đồ cần được sắp xếp trong phòng.'),
-      t('Item dragged to the room can move around and rotate.','Món đồ được kéo vào phòng có thể di chuyển và xoay.'),
-      t('Player tap on confirm to lock in the position or tap on the item again to open edit.','Người chơi bấm confirm để cố định vị trí, hoặc bấm lại vào món đồ để chỉnh sửa.')
-    ]))+
-    ent(t('Wrong placement','Đặt sai chỗ'),ul([
-      t('The game does not stop the player, but a hint bubble appears.','Game không ngăn người chơi nhưng sẽ có bubble hint hiện ra.')
-    ]))+
-    ent(t('Star rating','Chấm sao'),ul([
-      t('Every item in the right spot: 5 stars.','Tất cả vật dụng đặt đúng chỗ: 5 sao.'),
-      t('Every item in the wrong spot: 1 star.','Tất cả đặt sai chỗ: 1 sao.'),
-      t('2 to 4 stars are spread evenly between these two points.','Từ 2 đến 4 sao được chia đều giữa các mốc này.')
-    ]));
-
-  /* ===== 3. Object set & animation ===== */
-  B['game-concept']=ul([
-    t('A cozy house seen from a top-down isometric view, played in landscape.','Căn nhà cozy, góc nhìn top-down isometric, chơi màn hình ngang.'),
-    t('The gameplay colours must suit children (prototype goal 1.1).','Màu sắc gameplay phải phù hợp với trẻ em (mục tiêu 1.1).')
+  B['level-flow']=ol([
+    t('<b>Level select:</b> the player picks a room to start the level (2.2).','<b>Chọn phòng:</b> người chơi chọn phòng để bắt đầu level (2.2).'),
+    t('<b>Clean phase:</b> the room has an old cabinet and old wallpaper. The player clears these old things, then vacuums the dust (2.3).','<b>Dọn đồ cũ:</b> phòng có tủ cũ, giấy dán tường cũ. Người chơi dọn những đồ vật cũ này rồi hút bụi (2.3).'),
+    t('<b>Catalogue appears:</b> only after the clean phase.','<b>Catalogue hiện ra:</b> chỉ sau khi dọn xong.'),
+    t('<b>Placing items:</b> the player places the new items from the catalogue and confirms each one (2.4–2.6).','<b>Xếp đồ:</b> người chơi xếp đồ mới từ catalogue và confirm từng món (2.4–2.6).'),
+    t('<b>Room confirm:</b> when every item in the catalogue has been placed, the room confirm button appears. Pressing it starts the scoring (2.7).','<b>Confirm phòng:</b> khi đã đặt hết item trong catalogue, nút confirm hiện ra. Nhấn confirm thì bắt đầu chấm điểm (2.7).'),
+    t('<b>Result screen:</b> star score and the level star reward. Claim → back to level select.','<b>Màn hình chấm điểm:</b> số sao + reward sao của level. Nhấn claim → quay lại màn hình chọn phòng.')
   ]);
-  B['core-game-object-concept']=ent(t('Asset list','Danh sách asset'),ul([
+
+  B['level-select']=ul([
+    t('Shows the 4 rooms of the house.','Hiện 4 phòng của căn nhà.'),
+    t('The player can start any room; there is no fixed order.','Người chơi được chọn phòng để start level, không nhất thiết đi theo thứ tự.'),
+    t('A completed room can be picked again to get a higher score.','Phòng đã complete vẫn có thể được chọn lại để kiếm điểm cao hơn.'),
+    t(`Best score shown per room: ${tbd}`,`Có hiện điểm cao nhất của từng phòng: ${tbd}`)
+  ]);
+
+  B['clean-phase']=
+    ent(t('What is cleaned','Dọn gì'),ul([
+      t('Old furniture (e.g. old cabinet).','Đồ vật cũ (vd tủ cũ).'),
+      t('Old wallpaper.','Giấy dán tường cũ.'),
+      t('Dust: vacuumed after the old things are cleared.','Bụi: hút bụi sau khi dọn đồ cũ.')
+    ]))+
+    ent(t('Order','Thứ tự'),ol([
+      t('Clear the old things.','Dọn đồ vật cũ.'),
+      t('Vacuum the dust.','Hút bụi.'),
+      t('The catalogue of new items appears.','Catalogue đồ mới hiện ra.')
+    ]))+
+    ent(t('Open points','Còn để ngỏ'),params([
+      [t('Clearing an old item','Thao tác dọn đồ cũ'),tbd],
+      [t('Removing wallpaper','Thao tác gỡ giấy dán tường'),tbd],
+      [t('Vacuum control','Thao tác hút bụi'),tbd],
+      [t('When dust counts as done','Khi nào hút bụi xong'),tbd]
+    ]));
+
+  B['placing-items']=
+    ent(t('Catalogue','Catalogue'),ul([
+      t('Holds every new item of the room: 10 to 20 items depending on the level.','Chứa toàn bộ đồ mới của phòng: 10 đến 20 món tùy level.'),
+      t('An item dragged out of the catalogue no longer shows in it.','Món đã lôi ra từ catalogue thì không hiện trong đó nữa.'),
+      t('A placed item can be dragged back to the catalogue; it shows in the catalogue again.','Món đã đặt được phép kéo trả về catalogue, và hiện lại trong catalogue.')
+    ]))+
+    ent(t('Free placement','Đặt tự do'),ul([
+      t('Items are placed freely in the room.','Đồ được đặt tự do trong phòng.'),
+      t('Some items hang on the wall.','Có đồ treo tường.'),
+      t('An item in the room can be moved around and rotated before it is confirmed.','Món đồ trong phòng có thể di chuyển và xoay trước khi confirm.')
+    ]))+
+    ent(t('Containers','Đồ chứa'),ul([
+      t('Containers such as cabinets and shelves have fixed slots inside.','Các vật dụng container như tủ, kệ có các vị trí cố định bên trong.'),
+      t('Small items (books, spoons, plates, cups) dropped on a container snap into their slot.','Vật dụng nhỏ (sách, thìa, dĩa, cốc) khi đặt vào container sẽ tự snap vào vị trí của chúng.'),
+      t(`Snap distance: ${tbd}`,`Khoảng cách snap: ${tbd}`)
+    ]))+
+    ent(t('Rotate','Xoay'),ul([
+      t('Each tap on rotate turns the item 90°. 4 directions.','Mỗi lần bấm xoay thì xoay 90 độ, đủ 4 hướng.')
+    ]))+
+    ent(t('Confirm & edit','Confirm & chỉnh sửa'),ul([
+      t('The player taps confirm to lock the item in its position.','Người chơi bấm confirm để cố định vị trí.'),
+      t('Tapping a confirmed item opens edit again.','Bấm lại vào món đồ đã confirm để chỉnh sửa.')
+    ]));
+
+  B['item-states']=table(t('Item states','Trạng thái đồ vật'),
+    [t('State','Trạng thái'),t('Where','Ở đâu'),t('Player can','Người chơi có thể'),t('Goes to','Chuyển sang')],
+    [[t('In catalogue','Trong catalogue'),t('Catalogue','Catalogue'),t('Drag it into the room','Kéo vào phòng'),t('Editing','Đang chỉnh')],
+     [t('Editing','Đang chỉnh'),t('Room, with rotate and confirm buttons','Trong phòng, có nút xoay và confirm'),t('Move, rotate 90°, confirm, drag back to the catalogue','Di chuyển, xoay 90°, confirm, kéo trả về catalogue'),t('Confirmed · In catalogue','Đã confirm · Trong catalogue')],
+     [t('Confirmed','Đã confirm'),t('Room, locked in position','Trong phòng, cố định vị trí'),t('Tap it to edit again','Bấm vào để chỉnh lại'),t('Editing','Đang chỉnh')]]);
+
+  B['right-wrong']=
+    ent(t('Right spots','Vị trí đúng'),ul([
+      t('Each item stores a list of right positions.','Mỗi vật dụng lưu một danh sách những vị trí đặt đúng của mình.'),
+      t('Rotation does not matter.','Game không quan trọng hướng xoay.'),
+      t(`How close to a right position counts as right: ${tbd}`,`Gần vị trí đúng bao nhiêu thì tính là đúng: ${tbd}`)
+    ]))+
+    ent(t('When it is checked','Khi nào kiểm tra'),ul([
+      t('Each time the player confirms an item.','Mỗi lần player chốt vị trí đặt (bấm confirm).')
+    ]))+
+    ent(t('Wrong spot','Đặt sai'),ul([
+      t('The game does not stop the player.','Game không ngăn người chơi.'),
+      t('A hint bubble appears with text about the item.','Bubble hint hiện text liên quan đến vật dụng.'),
+      t('Example: “I think the plate should go on the dish rack.”','Ví dụ: “Mình nghĩ cái dĩa nên được đặt vào kệ chén.”'),
+      t(`Bubble position and duration: ${tbd}`,`Vị trí và thời gian hiện bubble: ${tbd}`)
+    ]));
+
+  B['room-end']=
+    ent(t('Room confirm','Confirm phòng'),ul([
+      t('When every item in the catalogue has been placed, the room confirm button appears.','Khi người chơi đã đặt hết item trong catalogue ra thì nút confirm hiện ra.'),
+      t('Pressing it starts the scoring.','Nhấn confirm thì quá trình chấm điểm bắt đầu.')
+    ]))+
+    ent(t('Star formula','Công thức sao'),
+      `<p>${t('Stars are based on the number of items in a right spot. 0 right = 1 star, all right = 5 stars, linear in between:','Sao tính theo số item đặt đúng. Không món nào đúng = 1 sao, đúng tất cả = 5 sao, chia đều ở giữa:')}</p>
+       <p><code>stars = 1 + 4 × right ÷ total</code></p>`+
+      table(t('Example: room with 10 items','Ví dụ: phòng có 10 món'),
+        [t('Right items','Số món đúng'),t('Stars','Số sao')],
+        [['0','1'],['2.5','2'],['5','3'],['7','3.8'],['10','5']],'compact')+
+      `<p>${t('With 10 items, every 2.5 right items = 1 star, so 7 right items = 3.8 stars.','Phòng 10 món: mỗi 2.5 món đúng được 1 sao, 7 món đúng được 3.8 sao.')}</p>`+
+      params([[t('How 3.8 stars is shown','Cách hiện 3.8 sao'),tbd]]))+
+    ent(t('Result screen','Màn hình chấm điểm'),ul([
+      t('Shows the star score and the level star reward.','Hiện số sao + reward sao của level.'),
+      t('Claim → back to level select.','Nhấn claim → quay lại màn hình chọn phòng.'),
+      t(`Star reward amount: ${tbd}`,`Số sao thưởng: ${tbd}`)
+    ]));
+
+  B['camera']=ul([
+    t('The player can zoom and pan the camera.','Player được phép zoom và kéo camera.'),
+    t(`Gestures, and how they differ from dragging an item: ${tbd}`,`Cử chỉ, và cách phân biệt với thao tác kéo đồ: ${tbd}`),
+    t(`Zoom limits: ${tbd}`,`Giới hạn zoom: ${tbd}`)
+  ]);
+
+  /* ===== 3. Rooms & objects ===== */
+  B['rooms']=table(t('Rooms','Các phòng'),
+    [t('Room','Phòng'),t('Items','Số món'),t('Example items','Ví dụ đồ vật')],
+    [[t('Living room','Phòng khách'),'10–20',t('Cabinet, TV, table and chairs, …','Tủ, tivi, bàn ghế, ...')],
+     [t('Bedroom','Phòng ngủ'),'10–20',tbd],
+     [t('Bathroom','Phòng vệ sinh'),'10–20',t('Bathtub, shower, mirror, …','Bồn tắm, vòi sen, gương, ...')],
+     [t('Dining room','Phòng ăn'),'10–20',tbd]]);
+
+  B['object-types']=table(t('Object types','Loại đồ vật'),
+    [t('Type','Loại'),t('Examples','Ví dụ'),t('Rule','Quy tắc')],
+    [[t('Old item','Đồ cũ'),t('Old cabinet, old wallpaper, dust','Tủ cũ, giấy dán tường cũ, bụi'),t('Cleared in the clean phase','Dọn ở bước dọn đồ cũ')],
+     [t('Floor item','Đồ đặt sàn'),t('Cabinet, TV, table, chairs, bathtub','Tủ, tivi, bàn ghế, bồn tắm'),t('Free placement, rotate 90°','Đặt tự do, xoay 90°')],
+     [t('Wall item','Đồ treo tường'),t('Mirror','Gương'),t('Hangs on the wall','Treo tường')],
+     [t('Container','Đồ chứa'),t('Cabinet, shelf, dish rack','Tủ, kệ, kệ chén'),t('Has fixed slots for small items','Có vị trí cố định cho đồ nhỏ')],
+     [t('Small item','Đồ nhỏ'),t('Books, spoons, plates, cups','Sách, thìa, dĩa, cốc'),t('Snaps into a container slot','Tự snap vào vị trí trong container')]]);
+
+  B['core-game-object-concept']=ul([
     t('House model','Model nhà'),
-    t('Room models (4)','Model căn phòng (4)'),
-    t('Cabinets, tables and chairs','Tủ, bàn ghế'),
-    t('Toys','Đồ chơi'),
-    t('Dishes and plates','Chén dĩa'),
-    t('Foam boxes','Hộp xốp'),
-    t('Other household items','Các vật dụng gia dụng khác trong nhà')
-  ]));
+    t('Room models: living room, bedroom, bathroom, dining room','Model căn phòng: phòng khách, phòng ngủ, phòng vệ sinh, phòng ăn'),
+    t('Old items: old cabinet, old wallpaper, dust','Đồ cũ: tủ cũ, giấy dán tường cũ, bụi'),
+    t('Furniture, toys, dishes and plates, foam boxes and other household items for each room','Tủ bàn ghế, đồ chơi, chén dĩa, hộp xốp và các vật dụng gia dụng khác cho từng phòng')
+  ]);
 
   /* ===== 4. SFX & feedback ===== */
   B['sfx--haptics']=table(t('SFX and feedback','Âm thanh và phản hồi'),
     [t('Name','Tên'),t('Plays when','Phát khi'),t('Effect','Hiệu ứng')],
-    [[`<span lang="en">Correct Placement</span>`,t('An item is placed in the right spot','Đặt đúng chỗ cho một món'),t('Star particles + congratulation SFX','Particle ngôi sao bay ra + SFX chúc mừng')],
-     [`<span lang="en">Wrong Placement</span>`,t('An item is placed in the wrong spot','Đặt sai chỗ'),t('Hint bubble','Bubble hint hiện ra')]]);
+    [[`<span lang="en">Item Confirm</span>`,t('The player places an item and taps confirm','Đặt xong và nhấn confirm'),t('Highlight on the placed position + confirm sound','Highlight vị trí đặt + âm thanh xác nhận')],
+     [`<span lang="en">Correct Placement</span>`,t('A confirmed item is in a right spot','Đặt đúng chỗ cho một món'),t('Star particles + congratulation SFX','Particle ngôi sao bay ra + SFX chúc mừng')],
+     [`<span lang="en">Wrong Placement</span>`,t('A confirmed item is in a wrong spot','Đặt sai chỗ'),t('Hint bubble','Bubble hint hiện ra')],
+     [`<span lang="en">Clean / Vacuum</span>`,t('Clean phase actions','Thao tác dọn đồ cũ, hút bụi'),tbd],
+     [`<span lang="en">Room Result</span>`,t('Result screen opens','Màn hình chấm điểm hiện ra'),tbd]]);
 
   /* ===== 5. Test plan ===== */
   B['test-plan']=params([
@@ -1039,7 +1129,12 @@ function view(l){
 
   /* ===== 6. Change note ===== */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
-  B['change-note']=day(t('14 Dec 2026','14/12/2026'),
+  B['change-note']=
+    day(t('15 Dec 2026','15/12/2026'),
+      ent(t('Detailed mechanics','Chi tiết cơ chế'),ul([
+        t('Added level flow, level select, clean phase, placing rules, item states, right/wrong check, star formula, camera, rooms and object types.','Thêm luồng level, chọn phòng, dọn đồ cũ, quy tắc đặt đồ, trạng thái đồ vật, kiểm tra đúng/sai, công thức sao, camera, các phòng và loại đồ vật.')
+      ])))+
+    day(t('14 Dec 2026','14/12/2026'),
       ent(t('New document','Tài liệu mới'),ul([
         t('Created the prototype document for drag-and-drop furniture.','Tạo tài liệu prototype cho tính năng kéo thả nội thất.')
       ])));
@@ -1056,7 +1151,7 @@ function view(l){
     <div>
       <h1>${GAME}</h1>
       <p class="kind">${ui.sub} · ${t('Drag-and-drop furniture','Kéo thả nội thất')}</p>
-      <p class="pitch">${t('Drag furniture into the room, move and rotate it, and confirm to place it. Place every item to clean the room.','Kéo đồ nội thất vào phòng, di chuyển, xoay và xác nhận để đặt. Đặt đủ đồ là dọn xong phòng.')}</p>
+      <p class="pitch">${t('Clear out the old things, vacuum the dust, then place every new item from the catalogue. The more items in the right spot, the more stars.','Dọn đồ cũ, hút bụi, rồi xếp hết đồ mới từ catalogue. Càng nhiều món đặt đúng chỗ thì càng nhiều sao.')}</p>
     </div>
     <figure class="field proto-field" id="field">
       <div class="shot"><img src="assets/mockup-gameplay.jpg" alt="${t('Gameplay mock-up: isometric bedroom with the furniture catalogue on the right','Mock-up gameplay: phòng ngủ isometric, furniture catalogue bên phải')}">
