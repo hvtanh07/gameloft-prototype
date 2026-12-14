@@ -177,17 +177,18 @@ main{container-type:inline-size;padding:48px clamp(20px,5vw,64px) 30vh;width:100
   .field{justify-self:end}
 }
 
-.gflow{display:grid;gap:12px;margin:4px 0 0}
-.gl{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px}
-.gl h4{font:700 1rem/1.2 var(--display);margin:0 0 10px}
-.gl ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.gl li{display:flex;align-items:center;gap:8px;font-size:.9rem;line-height:1.3}
-.gl li+li::before{content:"→";color:var(--muted);font-weight:700}
-.gl .chip{background:var(--tint);border-radius:10px;padding:6px 10px}
-.gl .chip.in{background:var(--accent);color:#fff}
-.gl .note{margin:10px 0 0;font-size:.85rem;color:var(--muted)}
-.gkey{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);margin:0 0 10px}
-.gkey .chip{background:var(--accent);color:#fff;border-radius:8px;padding:2px 8px}
+.gfd{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px}
+.gfd svg{display:block;width:100%;min-width:720px;height:auto}
+.gn rect,.gn path{fill:var(--tint);stroke:var(--muted);stroke-width:1.3}
+.gn text{font:600 12px var(--body);fill:var(--ink);text-anchor:middle}
+.gn.in rect{fill:var(--accent);stroke:var(--accent)}.gn.in text{fill:#fff}
+.gn.st rect{fill:#FFF1C9;stroke:#C99A16}.gn.sb rect{fill:#FCE1EE;stroke:#D0618F}
+.gn.dec path{fill:var(--surface)}
+.ga{fill:none;stroke:var(--ink);stroke-width:1.6}.gah{fill:var(--ink)}
+.gal{font:500 11.5px var(--body);fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:5px}.glane{font:700 12px var(--display);fill:var(--muted)}
+.gkey{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.85rem;color:var(--muted);margin:10px 0 0}
+.gkey .sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:-8px;border:1px solid var(--muted)}
+.gkey .sw.in{background:var(--accent);border-color:var(--accent)}.gkey .sw.st{background:#FFF1C9;border-color:#C99A16}.gkey .sw.sb{background:#FCE1EE;border-color:#D0618F}
 /* Loopy demos: isometric room */
 .demo .ib path{stroke:rgba(24,32,58,.28);stroke-width:.6;stroke-linejoin:round}
 .sh1{fill:#000;opacity:.10}.sh2{fill:#000;opacity:.22}.sh-e{opacity:.55}
@@ -1039,15 +1040,43 @@ function view(l){
     ]));
 
   B['game-flow']=(()=>{
-    const ch=(x,on)=>`<li><span class="chip${on?' in':''}">${x}</span></li>`;
-    const lane=(h,items,note)=>`<div class="gl"><h4>${h}</h4><ol>${items.join('')}</ol>${note?`<p class="note">${note}</p>`:''}</div>`;
-    return `<p class="gkey"><span class="chip">${t('Prototype','Prototype')}</span>${t('= part covered by this prototype','= phần prototype này làm')}</p><div class="gflow">`+
-      lane(t('Core game','Core game'),[ch(t('Chapter intro (short story)','Intro chapter (truyện ngắn)')),ch(t('Level select: choose a room','Chọn phòng'),1),ch(t('Clean & decorate the room','Dọn & trang trí phòng'),1),ch(t('Room cleared: earn stars, unlock furniture','Dọn xong phòng: nhận sao, mở khóa nội thất'),1),ch(t('All rooms cleared: chapter complete','Dọn xong tất cả phòng: hoàn thành chapter'))],
-        t('↺ Rooms left: back to level select. All rooms done: next chapter (house).','↺ Còn phòng: quay lại chọn phòng. Xong hết phòng: sang chapter (căn nhà) tiếp theo.'))+
-      lane(t('Stars & store','Sao & cửa hàng'),[ch(t('Stars','Sao')),ch(t('Store: buy decor with stars','Cửa hàng: mua đồ trang trí bằng sao')),ch(t("Decorate the player's own house",'Trang trí nhà riêng của người chơi'))],
-        t('Room cleared also adds Pororo items & characters to the Collection Book.','Dọn xong phòng cũng thêm item & nhân vật Pororo vào Collection Book.'))+
-      lane(t('Subscription content','Nội dung subscription'),[ch(t('Parent gate','Parent gate')),ch(t('Subscription (paid by parents, no ads)','Subscription (phụ huynh trả, không quảng cáo)')),ch(t('Every month: new chapter + new furniture','Mỗi tháng: chapter mới + nội thất mới'))],
-        t('The new chapter enters the core game at the chapter intro.','Chapter mới đi vào core game từ bước intro chapter.'))+`</div>`;
+    const W=164,H=56;
+    const node=(x,y,lines,cls)=>`<g class="gn ${cls||''}"><rect x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" rx="12"/>`+
+      lines.map((l,i)=>`<text x="${x}" y="${y+(i-(lines.length-1)/2)*15}" dy=".35em">${l}</text>`).join('')+`</g>`;
+    const dia=(x,y,lines)=>`<g class="gn dec"><path d="M${x},${y-40}L${x+72},${y}L${x},${y+40}L${x-72},${y}Z"/>`+
+      lines.map((l,i)=>`<text x="${x}" y="${y+(i-(lines.length-1)/2)*14}" dy=".35em">${l}</text>`).join('')+`</g>`;
+    const ar=(d,lbl,lx,ly,anc)=>`<path class="ga" d="${d}" marker-end="url(#gfh)"/>`+(lbl?`<text class="gal" x="${lx}" y="${ly}" text-anchor="${anc||'middle'}">${lbl}</text>`:'');
+    const L=(en,vi)=>t(en,vi).split('|');
+    const R1=110,R2=270,R3=420;
+    return `<div class="gfd" tabindex="0" role="img" aria-label="${esc(t('Game flow diagram','Sơ đồ game flow'))}"><svg viewBox="0 0 1130 470">`+
+      `<defs><marker id="gfh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="gah"/></marker></defs>`+
+      /* core game */
+      node(92,R1,L('Chapter intro|(short story)','Intro chapter|(truyện ngắn)'))+
+      node(276,R1,L('Level select:|choose a room','Chọn phòng'),'in')+
+      node(460,R1,L('Clean & decorate|the room','Dọn & trang trí|phòng'),'in')+
+      node(644,R1,L('Room cleared: earn stars,|unlock furniture','Dọn xong phòng: nhận sao,|mở khóa nội thất'),'in')+
+      dia(832,R1,L('All rooms|cleared?','Xong hết|phòng chưa?'))+
+      node(1036,R1,L('Chapter|complete','Hoàn thành|chapter'))+
+      ar(`M174,${R1}H192`)+ar(`M358,${R1}H376`)+ar(`M542,${R1}H560`)+ar(`M726,${R1}H758`)+ar(`M904,${R1}H952`,t('Yes','Có'),929,R1-8)+
+      ar(`M832,${R1-40}V44H276V${R1-H/2-2}`,t('No: back to level select','Chưa: quay lại chọn phòng'),554,37)+
+      ar(`M1036,${R1-H/2}V16H92V${R1-H/2-2}`,t('Next chapter (house)','Chapter (căn nhà) tiếp theo'),564,9)+
+      /* stars & store */
+      node(644,R2,L('Stars','Sao'),'st')+node(460,R2,L('Store: buy decor|with stars','Cửa hàng: mua đồ|trang trí bằng sao'),'st')+
+      node(276,R2,L("Decorate the player's|own house",'Trang trí nhà riêng|của người chơi'),'st')+
+      node(832,R2,L('Collection Book: Pororo|items & characters','Collection Book: item &|nhân vật Pororo'),'st')+
+      ar(`M624,${R1+H/2}V${R2-H/2-2}`)+ar(`M664,${R1+H/2}V${R1+60}H832V${R2-H/2-2}`)+
+      ar(`M562,${R2}H546`)+ar(`M378,${R2}H362`)+
+      /* subscription */
+      node(644,R3,L('Parent gate','Parent gate'),'sb')+node(460,R3,L('Subscription|(paid by parents, no ads)','Subscription|(phụ huynh trả, không ads)'),'sb')+
+      node(276,R3,L('Every month: new|chapter + new furniture','Mỗi tháng: chapter mới|+ nội thất mới'),'sb')+
+      ar(`M562,${R3}H546`)+ar(`M378,${R3}H362`)+
+      ar(`M460,${R3-H/2}V${R2+H/2+2}`,t('decor included','có sẵn đồ trang trí'),468,R2+H/2+40,'start')+
+      ar(`M194,${R3}H92V${R1+H/2+2}`,t('new chapter','chapter mới'),100,R3-10,'start')+
+      /* lane labels */
+      `<text class="glane" x="1120" y="${R2}" text-anchor="end">${t('Stars & store','Sao & cửa hàng')}</text>`+
+      `<text class="glane" x="1120" y="${R3}" text-anchor="end">${t('Subscription content','Nội dung subscription')}</text>`+
+      `<text class="glane" x="1120" y="${R1+H/2+24}" text-anchor="end">${t('Core game','Core game')}</text>`+
+      `</svg></div><p class="gkey"><span class="sw in"></span>${t('Covered by this prototype','Phần prototype này làm')}<span class="sw st"></span>${t('Stars & store','Sao & cửa hàng')}<span class="sw sb"></span>${t('Subscription','Subscription')}</p>`;
   })();
 
   /* ===== 2. Game mechanics ===== */
