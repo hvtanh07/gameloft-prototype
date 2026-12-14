@@ -208,8 +208,14 @@ main{container-type:inline-size;padding:48px clamp(20px,5vw,64px) 30vh;width:100
 .dot{fill:var(--line)}.dot.on{fill:var(--accent)}.cell{fill:var(--tint);stroke:var(--line)}.cell.on{fill:var(--c3);stroke:none}
 .axis{stroke:var(--muted);stroke-width:1.5}.arr{fill:none;stroke:var(--muted);stroke-width:1.6}.arrh{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round}
 .vp{fill:none;stroke:var(--line);stroke-width:1.2}
-.wd{display:grid;gap:14px}
-@container (min-width:720px){.wd{grid-template-columns:minmax(0,1fr) 212px;gap:32px;align-items:start}.wd>.demo{margin-top:0}}
+.wd,.ent.hasdemo{display:grid;gap:16px}
+.ent.hasdemo h4{font:700 1.14rem/1.3 var(--display);margin:0 0 10px}
+.ent.hasdemo .ent-b{margin-top:0}
+.wd>.demo,.ent.hasdemo>.demo{max-width:440px;width:100%;margin:0}
+.wd>.demo .demo-box,.ent.hasdemo>.demo .demo-box{padding:14px 14px 10px;border-radius:20px}
+.wd>.demo figcaption,.ent.hasdemo>.demo figcaption{font-size:.86rem}
+.wd>.demo .demo-btn,.ent.hasdemo>.demo .demo-btn{top:10px;right:10px;bottom:auto}
+@container (min-width:720px){.wd,.ent.hasdemo{grid-template-columns:minmax(0,1fr) minmax(320px,440px);gap:16px 40px;align-items:start}}
 
 /* ---------- sections ---------- */
 .sec{margin-top:88px}
@@ -964,7 +970,7 @@ function view(l){
   const ol=items=>`<ol class="steps">${items.map(i=>`<li>${i}</li>`).join('')}</ol>`;
   const params=items=>`<ul class="params">${items.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>`;
   const nm=(en,v)=>vi?`${v} <span class="orig">${en}</span>`:en;
-  const ent=(name,body,tags,dm)=>`<div class="ent"><div class="ent-h"><h4>${name}</h4>${tags?`<p class="tags">${[].concat(tags).map(x=>`<span>${x}</span>`).join(' ')}</p>`:''}${dm||''}</div><div class="ent-b">${body}</div></div>`;
+  const ent=(name,body,tags,dm)=>dm?`<div class="ent hasdemo"><div class="ent-t"><h4>${name}</h4><div class="ent-b">${body}</div></div>${dm}</div>`:`<div class="ent"><div class="ent-h"><h4>${name}</h4>${tags?`<p class="tags">${[].concat(tags).map(x=>`<span>${x}</span>`).join(' ')}</p>`:''}</div><div class="ent-b">${body}</div></div>`;
   const defs=pairs=>`<dl class="defs">${pairs.map(([a,b])=>`<div class="blk"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
   const table=(label,heads,rows,cls)=>`<div class="tbl ${cls||''}" tabindex="0" role="region" aria-label="${esc(label)}"><table><thead><tr>${heads.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i===0?`<th scope="row">${c}</th>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const popup=(text,v)=>`<span class="popup" lang="en">${text}</span>${vi?`<span class="gloss">${v}</span>`:''}`;
