@@ -559,8 +559,7 @@ const SECTIONS=[
     {id:'object-types',n:'3.2',en:'Object types',vi:'Loại đồ vật'},
     {id:'core-game-object-concept',n:'3.3',en:'Asset list',vi:'Danh sách asset'}]},
   {id:'sfx--haptics',n:'4',c:4,en:'SFX & feedback',vi:'Âm thanh & phản hồi'},
-  {id:'test-plan',n:'5',c:5,en:'Test plan',vi:'Kế hoạch thử nghiệm'},
-  {id:'change-note',n:'6',c:7,en:'Change note',vi:'Ghi chú thay đổi'}
+
 ];
 const SEC={};
 SECTIONS.forEach(s=>{SEC[s.id]=s;(s.subs||[]).forEach(u=>{SEC[u.id]=u;});});
@@ -978,20 +977,20 @@ function view(l){
   const wd=(body,k)=>`<div class="wd"><div>${body}</div>${demo(k)}</div>`;
   const DCAP={
     flow:t('One level, step by step.','Một level, từng bước.'),
-    levelSelect:t('Any room can be picked first. A finished room (✓) can be played again.','Chọn phòng nào trước cũng được. Phòng đã xong (✓) vẫn chơi lại được.'),
-    clean:t('Old cabinet, old wallpaper, then dust. The catalogue appears after. The actions shown are placeholders (TBD).','Tủ cũ, giấy dán tường cũ, rồi bụi. Sau đó catalogue hiện ra. Thao tác trong hình chỉ là tạm (chưa chốt).'),
+    levelSelect:t('Any room can be picked first. A finished room shows its best stars and can be played again.','Chọn phòng nào trước cũng được. Phòng đã xong hiện số sao cao nhất và vẫn chơi lại được.'),
+    clean:t('Old cabinet, old wallpaper, then dust. The catalogue appears after.','Tủ cũ, giấy dán tường cũ, rồi bụi. Sau đó catalogue hiện ra.'),
     catalogue:t('Dragged out: the item leaves the catalogue. Dragged back: it returns.','Kéo ra: món đồ rời khỏi catalogue. Kéo trả về: món đồ hiện lại.'),
     free:t('Floor items go anywhere on the floor. Wall items go on the wall.','Đồ đặt sàn đặt tự do trên sàn. Đồ treo tường đặt lên tường.'),
     container:t('Small items dropped on a cabinet or shelf snap into a fixed slot.','Đồ nhỏ thả vào tủ, kệ sẽ tự snap vào vị trí cố định.'),
     rotate:t('Each tap: +90°. 4 directions.','Mỗi lần bấm: +90°. Đủ 4 hướng.'),
     confirm:t('Confirm: highlight + sound, item locked. Tap it to edit again.','Confirm: highlight + âm thanh, món đồ cố định. Bấm lại để chỉnh.'),
     states:t('The three states of an item.','Ba trạng thái của một món đồ.'),
-    right:t('Dashed: right spots of the item (not shown to the player). Rotation does not count. On confirm: star particles.','Nét đứt: các vị trí đúng của món đồ (người chơi không thấy). Không tính hướng xoay. Khi confirm: particle ngôi sao.'),
-    wrong:t('Wrong spot: not blocked, a hint bubble appears.','Đặt sai: không bị chặn, bubble hint hiện ra.'),
+    right:t('Dashed: right areas of the cup (not shown to the player). This cup stores no direction, so rotation does not count. On confirm: star particles.','Nét đứt: các vùng đúng của cái cốc (người chơi không thấy). Cốc này không lưu hướng nên không tính hướng xoay. Khi confirm: particle ngôi sao.'),
+    wrong:t('Wrong spot: not blocked, a hint bubble shows above the item for 3 s.','Đặt sai: không bị chặn, bubble hint hiện trên món đồ trong 3 giây.'),
     roomEnd:t('Catalogue empty → room confirm button → scoring.','Catalogue hết đồ → nút confirm phòng → chấm điểm.'),
-    stars:t('stars = 1 + 4 × right ÷ total (room of 10 items).','sao = 1 + 4 × đúng ÷ tổng (phòng 10 món).'),
-    result:t('Stars + level reward, then Claim → level select. How 3.8 stars shows: TBD.','Số sao + thưởng level, rồi Claim → chọn phòng. Cách hiện 3.8 sao: chưa chốt.'),
-    camera:t('Zoom and pan. Gestures TBD.','Zoom và kéo camera. Cử chỉ chưa chốt.')
+    stars:t('stars = 1 + 4 × right ÷ total, rounded down (room of 10 items).','sao = 1 + 4 × đúng ÷ tổng, làm tròn xuống (phòng 10 món).'),
+    result:t('Stars + level reward, then Claim → level select.','Số sao + thưởng level, rồi Claim → chọn phòng.'),
+    camera:t('Two fingers to zoom, swipe to move the room.','2 ngón tay để zoom, vuốt để di chuyển phòng.')
   };
 
   const wip=`<span class="wip">${ui.wip}</span>`;
@@ -1093,7 +1092,7 @@ function view(l){
     t('Shows the 4 rooms of the house.','Hiện 4 phòng của căn nhà.'),
     t('The player can start any room; there is no fixed order.','Người chơi được chọn phòng để start level, không nhất thiết đi theo thứ tự.'),
     t('A completed room can be picked again to get a higher score.','Phòng đã complete vẫn có thể được chọn lại để kiếm điểm cao hơn.'),
-    t(`Best score shown per room: ${tbd}`,`Có hiện điểm cao nhất của từng phòng: ${tbd}`)
+    t('Each room shows its best star rating (max 5 stars).','Mỗi phòng hiện số sao cao nhất đã đạt (tối đa 5 sao).')
   ]),'levelSelect');
 
   B['clean-phase']=
@@ -1106,14 +1105,7 @@ function view(l){
       t('Clear the old things.','Dọn đồ vật cũ.'),
       t('Vacuum the dust.','Hút bụi.'),
       t('The catalogue of new items appears.','Catalogue đồ mới hiện ra.')
-    ]))+
-    ent(t('Open points','Còn để ngỏ'),params([
-      [t('Clearing an old item','Thao tác dọn đồ cũ'),tbd],
-      [t('Removing wallpaper','Thao tác gỡ giấy dán tường'),tbd],
-      [t('Vacuum control','Thao tác hút bụi'),tbd],
-      [t('When dust counts as done','Khi nào hút bụi xong'),tbd]
     ]));
-
   B['placing-items']=
     ent(t('Catalogue','Catalogue'),ul([
       t('Holds every new item of the room: 10 to 20 items depending on the level.','Chứa toàn bộ đồ mới của phòng: 10 đến 20 món tùy level.'),
@@ -1128,7 +1120,7 @@ function view(l){
     ent(t('Containers','Đồ chứa'),ul([
       t('Containers such as cabinets and shelves have fixed slots inside.','Các vật dụng container như tủ, kệ có các vị trí cố định bên trong.'),
       t('Small items (books, spoons, plates, cups) dropped on a container snap into their slot.','Vật dụng nhỏ (sách, thìa, dĩa, cốc) khi đặt vào container sẽ tự snap vào vị trí của chúng.'),
-      t(`Snap distance: ${tbd}`,`Khoảng cách snap: ${tbd}`)
+      t('Snap distance: 1.','Khoảng cách snap: 1.')
     ]),0,demo('container'))+
     ent(t('Rotate','Xoay'),ul([
       t('Each tap on rotate turns the item 90°. 4 directions.','Mỗi lần bấm xoay thì xoay 90 độ, đủ 4 hướng.')
@@ -1147,17 +1139,18 @@ function view(l){
   B['right-wrong']=
     ent(t('Right spots','Vị trí đúng'),ul([
       t('Each item stores a list of right positions.','Mỗi vật dụng lưu một danh sách những vị trí đặt đúng của mình.'),
-      t('Rotation does not matter.','Game không quan trọng hướng xoay.'),
-      t(`How close to a right position counts as right: ${tbd}`,`Gần vị trí đúng bao nhiêu thì tính là đúng: ${tbd}`)
+      t('A right position is not an exact point but an area: in the shelf, in the cabinet, in the dish rack, …','Vị trí đúng không phải một điểm chính xác mà là một vùng: trong kệ, trong tủ, trong kệ chén, ...'),
+      t('Some items also store the right direction for each position. Then the item is right only when it is in the area and faces that direction.','Một số món lưu thêm hướng đúng cho từng vị trí. Khi đó món đồ chỉ đúng khi nằm trong vùng và quay đúng hướng.'),
+      t('Items without a stored direction: rotation does not count.','Món không lưu hướng: không tính hướng xoay.')
     ]),0,demo('right'))+
     ent(t('When it is checked','Khi nào kiểm tra'),ul([
       t('Each time the player confirms an item.','Mỗi lần player chốt vị trí đặt (bấm confirm).')
     ]))+
     ent(t('Wrong spot','Đặt sai'),ul([
       t('The game does not stop the player.','Game không ngăn người chơi.'),
-      t('A hint bubble appears with text about the item.','Bubble hint hiện text liên quan đến vật dụng.'),
+      t('A hint bubble appears on top of the wrongly placed item, with text about the item.','Bubble hint hiện ngay trên món đồ vừa đặt sai, với text liên quan đến vật dụng.'),
       t('Example: “I think the plate should go on the dish rack.”','Ví dụ: “Mình nghĩ cái dĩa nên được đặt vào kệ chén.”'),
-      t(`Bubble position and duration: ${tbd}`,`Vị trí và thời gian hiện bubble: ${tbd}`)
+      t('The bubble shows for 3 s.','Bubble hiện trong 3 giây.')
     ]),0,demo('wrong'));
 
   B['room-end']=
@@ -1169,29 +1162,30 @@ function view(l){
       `<p>${t('Stars are based on the number of items in a right spot. 0 right = 1 star, all right = 5 stars, linear in between:','Sao tính theo số item đặt đúng. Không món nào đúng = 1 sao, đúng tất cả = 5 sao, chia đều ở giữa:')}</p>
        <p><code>stars = 1 + 4 × right ÷ total</code></p>`+
       table(t('Example: room with 10 items','Ví dụ: phòng có 10 món'),
-        [t('Right items','Số món đúng'),t('Stars','Số sao')],
-        [['0','1'],['2.5','2'],['5','3'],['7','3.8'],['10','5']],'compact')+
+        [t('Right items','Số món đúng'),t('Formula','Theo công thức'),t('Stars given','Số sao nhận')],
+        [['0','1','1'],['2.5','2','2'],['5','3','3'],['7','3.8','3'],['10','5','5']],'compact')+
       `<p>${t('With 10 items, every 2.5 right items = 1 star, so 7 right items = 3.8 stars.','Phòng 10 món: mỗi 2.5 món đúng được 1 sao, 7 món đúng được 3.8 sao.')}</p>`+
-      params([[t('How 3.8 stars is shown','Cách hiện 3.8 sao'),tbd]]),0,demo('stars'))+
+      `<p>${t('The result is rounded down: 3.8 → 3 stars.','Kết quả làm tròn xuống: 3.8 → 3 sao.')}</p>`,0,demo('stars'))+
     ent(t('Result screen','Màn hình chấm điểm'),ul([
       t('Shows the star score and the level star reward.','Hiện số sao + reward sao của level.'),
       t('Claim → back to level select.','Nhấn claim → quay lại màn hình chọn phòng.'),
-      t(`Star reward amount: ${tbd}`,`Số sao thưởng: ${tbd}`)
-    ]),0,demo('result'));
+      t('Star reward: up to 5 stars, equal to the star rating.','Sao thưởng: tối đa 5 sao, theo số sao đạt được.'),
+      t('Replay: only the extra stars above the best rating so far are rewarded.','Chơi lại: chỉ thưởng phần sao vượt hơn số sao cao nhất trước đó.')
+    ])+table(t('Reward example','Ví dụ thưởng'),[t('Play','Lần chơi'),t('Rating','Số sao đạt'),t('Reward','Thưởng')],
+      [[t('1st clear','Lần đầu'),'3','+3'],[t('Replay','Chơi lại'),'5','+2'],[t('Replay','Chơi lại'),'4','+0']],'compact'),0,demo('result'));
 
   B['camera']=wd(ul([
-    t('The player can zoom and pan the camera.','Player được phép zoom và kéo camera.'),
-    t(`Gestures, and how they differ from dragging an item: ${tbd}`,`Cử chỉ, và cách phân biệt với thao tác kéo đồ: ${tbd}`),
-    t(`Zoom limits: ${tbd}`,`Giới hạn zoom: ${tbd}`)
+    t('Swipe to move the room.','Vuốt để di chuyển căn phòng.'),
+    t('Two fingers to zoom in.','Dùng 2 ngón tay để zoom.')
   ]),'camera');
 
   /* ===== 3. Rooms & objects ===== */
   B['rooms']=table(t('Rooms','Các phòng'),
     [t('Room','Phòng'),t('Items','Số món'),t('Example items','Ví dụ đồ vật')],
     [[t('Living room','Phòng khách'),'10–20',t('Cabinet, TV, table and chairs, …','Tủ, tivi, bàn ghế, ...')],
-     [t('Bedroom','Phòng ngủ'),'10–20',tbd],
+     [t('Bedroom','Phòng ngủ'),'10–20',t('Bed, chair, desk, bags, closet, …','Giường, ghế, bàn học, túi, tủ quần áo, ...')],
      [t('Bathroom','Phòng vệ sinh'),'10–20',t('Bathtub, shower, mirror, …','Bồn tắm, vòi sen, gương, ...')],
-     [t('Dining room','Phòng ăn'),'10–20',tbd]]);
+     [t('Dining room','Phòng ăn'),'10–20',t('Table, chairs, spoons, candlestick, …','Bàn, ghế, thìa, chân nến, ...')]]);
 
   B['object-types']=table(t('Object types','Loại đồ vật'),
     [t('Type','Loại'),t('Examples','Ví dụ'),t('Rule','Quy tắc')],
@@ -1216,26 +1210,6 @@ function view(l){
      [`<span lang="en">Wrong Placement</span>`,t('A confirmed item is in a wrong spot','Đặt sai chỗ'),t('Hint bubble','Bubble hint hiện ra')],
      [`<span lang="en">Clean / Vacuum</span>`,t('Clean phase actions','Thao tác dọn đồ cũ, hút bụi'),tbd],
      [`<span lang="en">Room Result</span>`,t('Result screen opens','Màn hình chấm điểm hiện ra'),tbd]]);
-
-  /* ===== 5. Test plan ===== */
-  B['test-plan']=params([
-    [t('Players','Người chơi thử'),t("The author's nieces and nephews, and young children living in the same neighbourhood.",'Cháu của mình và các em bé trong khu nhà.')],
-    [t('Measured','Đo'),t('Play time, and the number of actions the player makes on the screen.','Thời lượng chơi và số lần thao tác trên màn hình của người chơi.')],
-    [t('Main risk','Rủi ro chính'),t('The gameplay is hard to understand: players do not know how to place items.','Gameplay khó hiểu, người chơi không biết thao tác đặt để đồ vật như thế nào.')]
-  ]);
-
-  /* ===== 6. Change note ===== */
-  const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
-  B['change-note']=
-    day(t('15 Dec 2026','15/12/2026'),
-      ent(t('Detailed mechanics','Chi tiết cơ chế'),ul([
-        t('Added 1.3 Game flow from the pitch, and an animated demo for each mechanic (isometric 3D for rooms and items).','Thêm mục 1.3 Game flow từ bản pitch, và demo động cho từng cơ chế (isometric 3D cho phòng và đồ vật).'),
-        t('Added level flow, level select, clean phase, placing rules, item states, right/wrong check, star formula, camera, rooms and object types.','Thêm luồng level, chọn phòng, dọn đồ cũ, quy tắc đặt đồ, trạng thái đồ vật, kiểm tra đúng/sai, công thức sao, camera, các phòng và loại đồ vật.')
-      ])))+
-    day(t('14 Dec 2026','14/12/2026'),
-      ent(t('New document','Tài liệu mới'),ul([
-        t('Created the prototype document for drag-and-drop furniture.','Tạo tài liệu prototype cho tính năng kéo thả nội thất.')
-      ])));
 
   /* ----- hero ----- */
   const legend=[
@@ -1547,7 +1521,7 @@ const LDEMOS={
         rm+dust+`<g class="vc">${FX.vac(P,1,8)}</g>`,
         rm+`<g class="it">${FX.sofa(P,2.5,1,'f2')}</g>`+FX.plant(P,7.5,1)+catBar(3,124),
         rm+FX.sofa(P,2.5,1,'f2')+FX.plant(P,7.5,1)+FX.table(P,4,5)+btn('cfb',160,118,12,icCk(160,118)),
-        `<rect class="panel" x="30" y="18" width="140" height="118" rx="14"/>`+star('',100,52,13)+`<text class="lbl big" x="100" y="82">3.8 ★</text><text class="lbl s" x="100" y="96">+ ★ ${L('reward','thưởng')}</text><rect class="claim" x="70" y="100" width="60" height="22" rx="11"/><text class="lbl w" x="100" y="115">Claim</text>`
+        `<rect class="panel" x="30" y="18" width="140" height="118" rx="14"/>`+[0,1,2,3,4].map(i=>star(i<3?'':'off',60+i*20,56,8)).join('')+`<text class="lbl s" x="100" y="88">+3 ★ ${L('reward','thưởng')}</text><rect class="claim" x="70" y="100" width="60" height="22" rx="11"/><text class="lbl w" x="100" y="115">Claim</text>`
       ];
       const lb=[L('1 · Pick a room','1 · Chọn phòng'),L('2 · Clear old things','2 · Dọn đồ cũ'),L('3 · Vacuum dust','3 · Hút bụi'),L('4 · Place new items','4 · Xếp đồ mới'),L('5 · Confirm room','5 · Confirm phòng'),L('6 · Stars → Claim','6 · Chấm sao → Claim')];
       return sc.map((s,i)=>`<g class="st st${i}"${i?' style="opacity:0"':''}>${s}</g>`).join('')+
@@ -1567,9 +1541,10 @@ const LDEMOS={
   /* 2.2 any room, in any order; a finished room can be played again */
   levelSelect:{D:7.4,
     svg:()=>{const rooms=[[14,18,L('Living room','Phòng khách')],[104,18,L('Bedroom','Phòng ngủ')],[14,100,L('Bathroom','Phòng tắm')],[104,100,L('Dining room','Phòng ăn')]];
-      return rooms.map(([x,y,n],i)=>`<g class="cd${i}"><rect class="card" x="${x}" y="${y}" width="82" height="70" rx="10"/><text class="lbl" x="${x+41}" y="${y+40}">${n}</text></g>`+ck('ok'+i,x+72,y+10)).join('')+
+      const sr=(c,x,y,n)=>`<g class="${c}" style="opacity:0">${[0,1,2,3,4].map(k=>star(k<n?'':'off',x+21+k*10,y+56,4.6)).join('')}</g>`;
+      return rooms.map(([x,y,n],i)=>`<g class="cd${i}"><rect class="card" x="${x}" y="${y}" width="82" height="70" rx="10"/><text class="lbl" x="${x+41}" y="${y+32}">${n}</text></g>`).join('')+sr('ok3',104,100,3)+sr('ok0',14,18,5)+sr('ok3b',104,100,5)+
         tp('t1',145,135)+tp('t2',55,53)+tp('t3',145,135);},
-    tracks:()=>[...tpT('t1',.7),['.cd3','transform',[[.75,'scale(1)'],[.95,'scale(1.08)'],[1.2,'scale(1)']]],showAt('.ok3',2.1),
+    tracks:()=>[...tpT('t1',.7),['.cd3','transform',[[.75,'scale(1)'],[.95,'scale(1.08)'],[1.2,'scale(1)']]],op('.ok3',[[0,0],[2.1,0],[2.3,1],[6.4,1],[6.6,0]]),showAt('.ok3b',6.4),
       ...tpT('t2',3.0),['.cd0','transform',[[3.05,'scale(1)'],[3.25,'scale(1.08)'],[3.5,'scale(1)']]],showAt('.ok0',4.3),
       ...tpT('t3',5.4),['.cd3','transform',[[5.45,'scale(1)'],[5.65,'scale(1.08)'],[5.9,'scale(1)']]]]},
   /* 2.3 old furniture and old wallpaper go, then the dust, then the catalogue comes up */
@@ -1664,9 +1639,9 @@ const LDEMOS={
       return P.room(10,10,4)+FX.counter(P,5,0)+FX.rack(P,5.4,.2,1.8)+
         `<g class="pl" style="transform:${T(62-cx,172-cy)}"><g class="pls" style="transform:scale(.8)">${P.disk(3.6,6.6,.05,.85,'plate')}</g>${fg('plf',cx,cy)}</g>`+
         catBar(5)+btn('cf',160,118,11,icCk(160,118))+tp('ct',160,118)+
-        bubble('hb',14,10,172,L('I think the plate should go|on the dish rack.','Mình nghĩ cái dĩa nên được|đặt vào kệ chén.').split('|'));},
+        bubble('hb',Math.max(6,cx-86),cy-52,172,L('I think the plate should go|on the dish rack.','Mình nghĩ cái dĩa nên được|đặt vào kệ chén.').split('|'));},
     tracks:()=>{const P=R,[cx,cy]=P.pt(3.6,6.6,.1);return [['.pl','transform',[[0,T(62-cx,172-cy)],[.6,T(62-cx,172-cy)],[1.8,T(0,0)]]],['.pls','transform',[[.6,'scale(.8)'],[1.8,'scale(1)']]],...fgT('plf',.6,1.8),
-      ...tpT('ct',2.6),op('.hb',[[0,0],[2.8,0],[3.0,1],[6.4,1],[6.7,0]]),['.hb','transform',[[2.8,'scale(.6)'],[3.05,'scale(1)']]]];}},
+      ...tpT('ct',2.6),op('.hb',[[0,0],[2.8,0],[2.95,1],[5.8,1],[5.95,0]]),['.hb','transform',[[2.8,'scale(.6)'],[3.05,'scale(1)']]]];}},
   /* 2.7 room confirm appears when the catalogue is empty */
   roomEnd:{D:8.4,
     svg:()=>{const P=R,it=[['a',FX.sofa(P,2.2,1,'f2'),P.pt(3.8,1.7,.75),26],['b',FX.plant(P,8,1.2),P.pt(8.4,1.6,1),62],['c',FX.table(P,4.6,5),P.pt(5.8,5.8,1.1),98]];
@@ -1683,23 +1658,27 @@ const LDEMOS={
       return `<text class="lbl s" x="100" y="26">${L('Items in a right spot','Số món đặt đúng')}</text>`+cells+
         ph.map(([r],i)=>`<text class="lbl big n${i}" x="100" y="84"${i?' style="opacity:0"':''}>${r} / 10</text>`).join('')+
         `<line class="axis" x1="20" y1="140" x2="180" y2="140"/>`+[1,2,3,4,5].map(v=>`<line class="axis" x1="${20+(v-1)*40}" y1="135" x2="${20+(v-1)*40}" y2="145"/><text class="lbl s" x="${20+(v-1)*40}" y="160">${v}</text>`).join('')+
-        `<g class="ptr">${star('',20,124,9)}</g>`+ph.map(([,s],i)=>`<text class="lbl big v${i}" x="100" y="186"${i?' style="opacity:0"':''}>= ${s} ★</text>`).join('');},
+        `<g class="ptr">${star('',20,124,9)}</g>`+ph.map(([,s],i)=>`<text class="lbl big v${i}" x="100" y="186"${i?' style="opacity:0"':''}>= ${s==='3.8'?'3.8 → 3':s} ★</text>`).join('');},
     tracks:()=>{const o=[],S=2.3,v=[1,3,3.8,5];
       for(let k=0;k<10;k++){const t=k<5?S:(k<7?2*S:3*S);o.push(op('.k'+k,[[0,0],[t+k*.05,0],[t+k*.05+.12,1]]));}
       for(let i=0;i<4;i++){const a=i*S,b=(i+1)*S,fr=i?[[0,0],[a,0],[a+.15,1]]:[[0,1]];if(i<3)fr.push([b,1],[b+.01,0]);o.push(op('.n'+i,fr),op('.v'+i,fr));}
       o.push(['.ptr','transform',[[0,T(0,0)],...[1,2,3].flatMap(i=>[[i*S,T((v[i-1]-1)*40,0)],[i*S+.6,T((v[i]-1)*40,0)]])]]);return o;}},
   /* 2.7 result screen: stars + level reward, Claim goes back to level select */
   result:{D:7.4,
-    svg:()=>`<g class="cards" style="opacity:0">`+[[14,18],[104,18],[14,100],[104,100]].map(([x,y],i)=>`<rect class="card" x="${x}" y="${y}" width="82" height="70" rx="10"/>`+(i==1?ck('',x+72,y+10).replace('opacity:0','opacity:1'):'')).join('')+`</g>`+
+    svg:()=>`<g class="cards" style="opacity:0">`+[[14,18],[104,18],[14,100],[104,100]].map(([x,y],i)=>`<rect class="card" x="${x}" y="${y}" width="82" height="70" rx="10"/>`+(i==1?[0,1,2,3,4].map(k=>star(k<3?'':'off',x+21+k*10,y+56,4.6)).join(''):'')).join('')+`</g>`+
       `<g class="res"><rect class="panel" x="22" y="16" width="156" height="164" rx="16"/><text class="lbl big" x="100" y="42">${L('Room clean!','Dọn xong!')}</text>`+
-      `<g class="sr0" style="opacity:0">${star('',100,72,14)}</g><text class="lbl big" x="100" y="106">3.8 ★</text>`+
-      `<text class="lbl s" x="100" y="124">${L('Level reward','Thưởng level')}: + ★</text><rect class="claim" x="62" y="138" width="76" height="26" rx="13"/><text class="lbl w" x="100" y="155">Claim</text></g>`+tp('cl',100,151),
-    tracks:()=>[op('.sr0',[[0,0],[.4,0],[.6,1]]),...tpT('cl',3.4),op('.res',[[0,1],[3.6,1],[3.9,0]]),['.res','transform',[[3.6,'scale(1)'],[3.9,'scale(.85)']]],op('.cards',[[0,0],[3.8,0],[4.1,1]])]},
+      [0,1,2,3,4].map(i=>`<g class="sr${i}" style="opacity:0">${star(i<3?'':'off',60+i*20,74,9)}</g>`).join('')+
+      `<text class="lbl" x="100" y="118">${L('Level reward','Thưởng level')}: +3 ★</text><rect class="claim" x="62" y="138" width="76" height="26" rx="13"/><text class="lbl w" x="100" y="155">Claim</text></g>`+tp('cl',100,151),
+    tracks:()=>[...[0,1,2,3,4].map(i=>op('.sr'+i,[[0,0],[.4+i*.22,0],[.55+i*.22,1]])),...tpT('cl',3.4),op('.res',[[0,1],[3.6,1],[3.9,0]]),['.res','transform',[[3.6,'scale(1)'],[3.9,'scale(.85)']]],op('.cards',[[0,0],[3.8,0],[4.1,1]])]},
   /* 2.8 camera: zoom and pan */
   camera:{D:8,
     svg:()=>{const P=R;return `<defs><clipPath id="camclip"><rect x="6" y="6" width="188" height="184" rx="12"/></clipPath></defs><g clip-path="url(#camclip)"><g class="cam">`+
-      P.room(10,10,4)+FX.sofa(P,2.2,1,'f2')+FX.plant(P,8,1.2)+FX.table(P,4.6,5)+FX.chair(P,7.2,5.2,3,'f5')+FX.tv(P,1,6)+`</g></g><rect class="vp" x="6" y="6" width="188" height="184" rx="12"/>`;},
-    tracks:()=>[['.cam','transform',[[.8,T(0,0,1)],[1.8,T(0,0,1.7)],[2.4,T(0,0,1.7)],[3.4,T(55,-10,1.7)],[4.0,T(55,-10,1.7)],[5.0,T(-50,-30,1.7)],[5.6,T(-50,-30,1.7)],[6.6,T(0,0,1)]]]]}
+      P.room(10,10,4)+FX.sofa(P,2.2,1,'f2')+FX.plant(P,8,1.2)+FX.table(P,4.6,5)+FX.chair(P,7.2,5.2,3,'f5')+FX.tv(P,1,6)+`</g></g><rect class="vp" x="6" y="6" width="188" height="184" rx="12"/>`+fg('z1',94,104)+fg('z2',106,92)+fg('sw',100,150)+`<text class="lbl s gl1" x="100" y="186" style="opacity:0">${L('2 fingers: zoom','2 ngón: zoom')}</text><text class="lbl s gl2" x="100" y="186" style="opacity:0">${L('Swipe: move room','Vuốt: di chuyển phòng')}</text>`;},
+    tracks:()=>[['.cam','transform',[[.8,T(0,0,1)],[1.8,T(0,0,1.7)],[2.4,T(0,0,1.7)],[3.4,T(55,-10,1.7)],[4.0,T(55,-10,1.7)],[5.0,T(-50,-30,1.7)],[5.6,T(-50,-30,1.7)],[6.6,T(0,0,1)]]],
+      op('.z1',[[0,0],[.6,0],[.8,.75],[1.8,.75],[2.0,0],[5.6,0],[5.75,.75],[6.6,.75],[6.75,0]]),op('.z2',[[0,0],[.6,0],[.8,.75],[1.8,.75],[2.0,0],[5.6,0],[5.75,.75],[6.6,.75],[6.75,0]]),
+      ['.z1','transform',[[.8,T(0,0)],[1.8,T(-26,26)],[5.6,T(-26,26)],[6.6,T(0,0)]]],['.z2','transform',[[.8,T(0,0)],[1.8,T(26,-26)],[5.6,T(26,-26)],[6.6,T(0,0)]]],
+      op('.sw',[[0,0],[2.25,0],[2.4,.75],[3.4,.75],[3.55,0],[3.85,0],[4.0,.75],[5.0,.75],[5.15,0]]),['.sw','transform',[[2.4,T(-30,0)],[3.4,T(25,-10)],[4.0,T(25,-10)],[5.0,T(-80,-30)]]],
+      op('.gl1',[[0,0],[.6,0],[.8,1],[2.0,1],[2.2,0],[5.5,0],[5.7,1],[6.7,1],[6.9,0]]),op('.gl2',[[0,0],[2.2,0],[2.4,1],[5.2,1],[5.4,0]])]}
 };
 Object.assign(DEMOS,LDEMOS);
 
