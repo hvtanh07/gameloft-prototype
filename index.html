@@ -76,7 +76,7 @@
 
   <header class="cover">
     <div class="eyebrow">Gameloft Saigon · Game Designer Test · Part 3</div>
-    <h1>Loopy Cleaning House Decor<br>Prototype Document: <span id="feature-name">[Key feature]</span></h1>
+    <h1>Loopy Cleaning House Decor<br>Prototype Document: <span id="feature-name">Drag-and-drop furniture</span></h1>
     <p>Author: [Candidate name] · Version 0.1 · [Date]</p>
   </header>
 
@@ -90,9 +90,10 @@
       <tr><td>Players</td><td>Children 3+; parents pay</td></tr>
       <tr><td>Platform</td><td>Mobile</td></tr>
       <tr><td>Genre / view</td><td>Cozy house decorating, top-down isometric</td></tr>
-      <tr><td>Key feature</td><td><span class="todo">[Feature to prototype]</span></td></tr>
-      <tr><td>Engine / tool</td><td><span class="todo">[Engine]</span></td></tr>
-      <tr><td>Orientation</td><td><span class="todo">[Landscape / portrait]</span></td></tr>
+      <tr><td>Feature to prototype</td><td>Drag-and-drop furniture</td></tr>
+      <tr><td>Engine</td><td>Unity</td></tr>
+      <tr><td>Orientation</td><td>Portrait</td></tr>
+      <tr><td>Prototype content</td><td>1 chapter (1 house) with 4 rooms, one room per level</td></tr>
     </table>
   </section>
 
@@ -100,15 +101,22 @@
     <h2><span class="num">2.</span>Prototype goal: what must it prove?</h2>
     <table>
       <tr><th style="width:45%">Question to answer</th><th>How we will know (success criteria)</th></tr>
-      <tr><td><span class="todo">[Q1]</span></td><td><span class="todo">[Observable result]</span></td></tr>
-      <tr><td><span class="todo">[Q2]</span></td><td><span class="todo">[Observable result]</span></td></tr>
+      <tr><td>The gameplay gives an ASMR feeling when cleaning a room</td><td><span class="todo">[Observable result]</span></td></tr>
+      <tr><td>The mechanic is simple and easy to understand</td><td><span class="todo">[Observable result]</span></td></tr>
+      <tr><td>The gameplay colours suit children</td><td><span class="todo">[Observable result]</span></td></tr>
     </table>
   </section>
 
   <section id="scope">
     <h2><span class="num">3.</span>Scope</h2>
     <h3>In scope</h3>
-    <span class="todo">[List]</span>
+    <ul>
+      <li>1 chapter (1 house) with 4 rooms; each room is one level</li>
+      <li>Drag-and-drop furniture placement</li>
+      <li>1–5 star rating when a room is cleared</li>
+      <li>Hint bubble on a wrong placement</li>
+      <li>1 Collection Book item: a table-and-chair set</li>
+    </ul>
     <h3>Out of scope (do not build)</h3>
     <span class="todo">[List]</span>
   </section>
@@ -154,7 +162,13 @@
       <tr><td><span class="todo">[e.g. Furniture item]</span></td><td><span class="todo">[ ]</span></td><td><span class="todo">[ ]</span></td></tr>
     </table>
     <h3>6.3 Rules / logic</h3>
-    <span class="todo">[If/then rules: when is a room "clean", when is an item unlocked, when does it enter the Collection Book]</span>
+    <ul>
+      <li>A room is cleared when all items have been placed.</li>
+      <li>The player is rated from 1 to 5 stars, based on where the items are put away.</li>
+      <li>If an item is placed in the wrong spot, the game does not stop the player, but a hint bubble appears.</li>
+      <li>The Collection Book item in the prototype is a table-and-chair set.</li>
+    </ul>
+    <span class="todo">[How the star rating is counted; when the table-and-chair set is added to the Collection Book]</span>
     <h3>6.4 Feedback</h3>
     <span class="todo">[Success feedback: animation, sound, character reaction]</span>
   </section>
