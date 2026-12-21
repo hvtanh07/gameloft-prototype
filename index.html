@@ -195,6 +195,13 @@ main{container-type:inline-size;padding:48px clamp(20px,5vw,64px) 30vh;width:100
 .sh1{fill:#000;opacity:.10}.sh2{fill:#000;opacity:.22}.sh-e{opacity:.55}
 .rwl{fill:#F7E3D6;stroke:rgba(24,32,58,.2);stroke-width:.6}.rwr{fill:#FBEEE5;stroke:rgba(24,32,58,.2);stroke-width:.6}.rf{fill:#EAD2B4;stroke:rgba(24,32,58,.25);stroke-width:.6}
 .wood{fill:#C68A55}.pale{fill:#F3EEE6}.dark{fill:#3A4055}.old{fill:#8E8A80}.glass{fill:#BFE6F5}.plate{fill:#fff;stroke:var(--c2);stroke-width:1.4}
+/* level-select house */
+.hw1{fill:#E8DDF4}.hw2{fill:#D9EEF6}.hw3{fill:#F8E7CF}.hw4{fill:#DDF0DF}.lw{filter:brightness(.95)}.hfl{fill:#E3C196;stroke:rgba(24,32,58,.2);stroke-width:.5}
+.slab{fill:#F3EEE6}.ext{fill:#F6EFE6}.lawn{fill:#C4E4A8}.fence{fill:#FFFFFF}.rug{fill:#F6D7A6}.sofa{fill:#F3B4C6}.blk{fill:#C9B3EC}
+.roof{fill:#EBA593;stroke:#C77E6D;stroke-width:.6}.roof2{fill:#8ECDB9;stroke:#5FA592;stroke-width:.6}.rs{filter:brightness(.9)}
+.gab{fill:#FBF1E6;stroke-width:3;stroke-linejoin:round}.roofe{stroke:#E0907D}.roof2e{stroke:#79BBA6}
+.hsel{fill:var(--accent);opacity:.28}
+.pinb{fill:var(--surface);stroke:var(--line);stroke-width:1}.lbl.pint{text-anchor:start;font-size:7px}
 .wp{fill:#9C8F7A;opacity:.75}.dust{fill:#8A8276;opacity:.85}
 .ghost,.slotd{fill:none;stroke:var(--c3);stroke-width:1.3;stroke-dasharray:3 2.5}.slotd{stroke:var(--muted)}
 .seld{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 3}
@@ -984,7 +991,7 @@ function view(l){
   const wd=(body,k)=>`<div class="wd"><div>${body}</div>${demo(k)}</div>`;
   const DCAP={
     flow:t('One level, step by step.','Một level, từng bước.'),
-    levelSelect:t('Any room can be picked first. A finished room shows its best stars and can be played again.','Chọn phòng nào trước cũng được. Phòng đã xong hiện số sao cao nhất và vẫn chơi lại được.'),
+    levelSelect:t('The chapter house is cut open; each room is one level. Any room can be picked first. A finished room shows its best stars and can be played again.','Ngôi nhà của chapter được cắt lớp, mỗi phòng là 1 level. Chọn phòng nào trước cũng được. Phòng đã xong hiện số sao cao nhất và vẫn chơi lại được.'),
     clean:t('Old cabinet, old wallpaper, then dust. The catalogue appears after.','Tủ cũ, giấy dán tường cũ, rồi bụi. Sau đó catalogue hiện ra.'),
     catalogue:t('Dragged out: the item leaves the catalogue. Dragged back: it returns.','Kéo ra: món đồ rời khỏi catalogue. Kéo trả về: món đồ hiện lại.'),
     free:t('Floor items go anywhere on the floor. Wall items go on the wall.','Đồ đặt sàn đặt tự do trên sàn. Đồ treo tường đặt lên tường.'),
@@ -1474,6 +1481,23 @@ function isoP(ox,oy,s){
 }
 const R=isoP(100,44,9.6);          /* main demo room: 10 × 10 floor, wall height 4 */
 const Rm=isoP(100,42,7);           /* small room for the level-flow storyboard */
+/* level-select house: a front-on oblique view (x right, y toward the viewer), same API as isoP */
+function oblP(ox,oy,s){
+  const ax=.95*s,ay=.2*s,bx=-.4*s,by=.44*s,sz=.9*s;
+  const pt=(x,y,z)=>[ox+x*ax+y*bx,oy+x*ay+y*by-(z||0)*sz];
+  const f=v=>v.toFixed(1);
+  const poly=(ps,cls)=>`<path class="${cls}" d="M${ps.map(p=>pt(p[0],p[1],p[2]).map(f).join(',')).join('L')}Z"/>`;
+  const face=(ps,cls,sh)=>poly(ps,cls)+(sh?poly(ps,'sh'+sh):'');
+  const box=(x,y,z,w,d,h,cls)=>`<g class="ib">`+
+    face([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],cls,1)+
+    face([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],cls,2)+
+    face([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],cls,0)+`</g>`;
+  const wallX=(y0,z0,y1,z1,cls)=>poly([[0,y0,z0],[0,y1,z0],[0,y1,z1],[0,y0,z1]],cls);
+  const wallY=(x0,z0,x1,z1,cls)=>poly([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],cls);
+  const flat=(x0,y0,x1,y1,z,cls)=>poly([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],cls);
+  return {pt,poly,face,box,wallX,wallY,flat,s};
+}
+const H2=oblP(51,113,10.5);
 /* furniture, drawn into a projection P */
 const FX={
   sofa:(P,x,y,c)=>P.box(x,y,0,3.2,1.5,.7,c)+P.box(x,y,.7,3.2,.45,.8,c),
@@ -1547,15 +1571,43 @@ const LDEMOS={
       const [cx,cy]=P.pt(4.1,1.75,.7);out.push(['.it','transform',[[3*S,T(62-cx,137-cy,.5)],[3*S+1,T(0,0,1)]]]);
       out.push(...tpT('cf',4*S+.9));
       return out;}},
-  /* 2.2 any room, in any order; a finished room can be played again */
+  /* 2.2 level select = the chapter's house, cut open: one room = one level; any room, any order, replay allowed */
   levelSelect:{D:7.4,
-    svg:()=>{const rooms=[[14,18,L('Living room','Phòng khách')],[104,18,L('Bedroom','Phòng ngủ')],[14,100,L('Bathroom','Phòng tắm')],[104,100,L('Dining room','Phòng ăn')]];
-      const sr=(c,x,y,n)=>`<g class="${c}" style="opacity:0">${[0,1,2,3,4].map(k=>star(k<n?'':'off',x+21+k*10,y+56,4.6)).join('')}</g>`;
-      return rooms.map(([x,y,n],i)=>`<g class="cd${i}"><rect class="card" x="${x}" y="${y}" width="82" height="70" rx="10"/><text class="lbl" x="${x+41}" y="${y+32}">${n}</text></g>`).join('')+sr('ok3',104,100,3)+sr('ok0',14,18,5)+sr('ok3b',104,100,5)+
-        tp('t1',145,135)+tp('t2',55,53)+tp('t3',145,135);},
-    tracks:()=>[...tpT('t1',.7),['.cd3','transform',[[.75,'scale(1)'],[.95,'scale(1.08)'],[1.2,'scale(1)']]],op('.ok3',[[0,0],[2.1,0],[2.3,1],[6.4,1],[6.6,0]]),showAt('.ok3b',6.4),
-      ...tpT('t2',3.0),['.cd0','transform',[[3.05,'scale(1)'],[3.25,'scale(1.08)'],[3.5,'scale(1)']]],showAt('.ok0',4.3),
-      ...tpT('t3',5.4),['.cd3','transform',[[5.45,'scale(1)'],[5.65,'scale(1.08)'],[5.9,'scale(1)']]]]},
+    svg:()=>{const P=H2,H=3.8,Z=[0,4.2];
+      const rooms=[[0,0,'hw3',L('Living room','Phòng khách'),'f5'],[1,0,'hw4',L('Dining room','Phòng ăn'),'f3'],[0,1,'hw1',L('Bedroom','Phòng ngủ'),'f7'],[1,1,'hw2',L('Bathroom','Phòng tắm'),'f8']];
+      const furn=[
+        x=>P.flat(x+.8,1.8,x+4.2,4.4,.02,'rug')+P.box(x+.4,.3,0,3,1.2,.6,'sofa')+P.box(x+.4,.3,.6,3,.4,.7,'sofa')+P.box(x+1.6,2.6,0,1.6,1,.45,'wood')+P.box(x+4.4,3.7,0,.7,.7,.6,'f6')+P.box(x+4.5,3.8,.6,.5,.5,.9,'f3'),
+        x=>P.box(x+.3,.2,0,2.4,.7,1.4,'wood')+[[1.8,1.6],[3.9,1.6],[1.8,3.1],[3.9,3.1]].map(([a,b])=>P.box(x+a,b,0,.2,.2,.9,'wood')).join('')+P.box(x+1.7,1.5,.9,2.5,1.8,.18,'wood')+P.box(x+2.4,3.8,0,1,.9,.6,'f3')+P.box(x+2.4,4.5,.6,1,.2,.8,'f3'),
+        x=>P.flat(x+.8,3.4,x+3.6,4.6,.02,'rug')+P.box(x+.4,.3,0,2.6,3,.6,'pale')+P.box(x+.4,1.3,.6,2.6,2,.2,'blk')+P.box(x+.4,.3,.6,2.6,.3,.9,'wood')+P.box(x+3.3,.2,0,.8,.8,.7,'wood')+P.box(x+3.5,.4,.7,.4,.4,.5,'f4'),
+        x=>P.box(x+.3,.3,0,2.4,1.3,.9,'pale')+P.flat(x+.5,.5,x+2.5,1.4,.91,'glass')+P.box(x+3,.2,0,1,.8,1.1,'pale')+P.poly([[x+3.1,.02,1.6],[x+3.9,.02,1.6],[x+3.9,.02,2.6],[x+3.1,.02,2.6]],'glass')+P.flat(x+1.2,3,x+3.6,4.4,.02,'f8')
+      ];
+      let g=P.flat(-1.5,-1,13.8,7.6,-.45,'lawn')+[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>P.box(i-.6,7.1,-.45,.18,.18,.8,'fence')).join('')+P.box(-.6,7.15,-.05,13.8,.1,.14,'fence');
+      for(const f of [0,1]){const z=Z[f];
+        g+=P.box(0,0,z-.45,12.25,5,.45,'slab');
+        rooms.filter(r=>r[1]==f).forEach(([c,,w],i)=>{const x=c*6;
+          g+=P.wallY(x,z,x+6,z+H,w)+(c==0?P.wallX(0,z,5,z+H,w+' lw'):'')+P.flat(x,0,x+6,5,z,'hfl')+
+            `<g class="hs${f}${c}" style="opacity:0">${P.flat(x,0,x+6,5,z+.01,'hsel')}</g>`+`<g transform="translate(0,${(-z*.9*P.s).toFixed(1)})">${furn[f*2+c](x)}</g>`;
+          if(c==0)g+=P.box(5.9,0,z,.2,5,H,w==='hw3'?'hw4 dv':'hw2 dv');
+        });
+        g+=P.box(12,0,z,.25,5,H,'ext');
+      }
+      [0,1].forEach(c=>{const x0=c*6-.25,x1=c*6+6+(c?.5:.25),xm=(x0+x1)/2,z0=8,zt=10.1,y0=-.3,y1=1.6,rc=c?'roof2':'roof';
+        g+=P.poly([[x0,y0,z0],[xm,y0,zt],[xm,y1,zt],[x0,y1,z0]],rc)+P.poly([[xm,y0,zt],[x1,y0,z0],[x1,y1,z0],[xm,y1,zt]],rc+' rs')+
+          P.poly([[x0,y1,z0],[xm,y1,zt],[x1,y1,z0]],'gab '+rc+'e');});
+      const pa=(c,f)=>P.pt(c*6+2.3,3.4,Z[f]+2.4);
+      const pin=(c,f,n,ic,k)=>{const [px,py]=pa(c,f),x=px-16,y=py-24;
+        return `<g class="pn${k}"><rect class="pinb" x="${x}" y="${y}" width="59" height="20" rx="7"/><path class="pinb" d="M${px-3.5},${y+19.4}l3.5,4.5l3.5,-4.5"/>`+
+          `<circle class="${ic}" cx="${x+8}" cy="${y+10}" r="4.4"/><text class="lbl s pint" x="${x+15}" y="${y+8.6}">${n}</text>`+
+          [0,1,2,3,4].map(j=>star('off',x+18+j*6,y+15,2.5)).join('')+`</g>`;};
+      const on=(cl,k,n)=>{const [c,f]=[rooms[k][0],rooms[k][1]],[px,py]=pa(c,f);
+        return `<g class="${cl}" style="opacity:0">${[0,1,2,3,4].slice(0,n).map(j=>star('',px+2+j*6,py-9,2.5)).join('')}</g>`;};
+      const tc=(k)=>{const [c,f]=[rooms[k][0],rooms[k][1]];return P.pt(c*6+3,2.8,Z[f]).map(v=>+v.toFixed(1));};
+      return g+rooms.map(([c,f,,n,ic],k)=>pin(c,f,n,ic,k)).join('')+on('ok3',1,3)+on('ok0',0,5)+on('ok3b',1,5)+
+        tp('t1',...tc(1))+tp('t2',...tc(0))+tp('t3',...tc(1));},
+    tracks:()=>{const sel=(c,a)=>op(c,[[0,0],[a,0],[a+.15,1],[a+1.1,1],[a+1.4,0]]),pulse=(c,a)=>[c,'transform',[[a,'scale(1)'],[a+.2,'scale(1.12)'],[a+.45,'scale(1)']]];
+      return [...tpT('t1',.7),op('.hs01',[[0,0],[.75,0],[.9,1],[1.85,1],[2.15,0],[5.45,0],[5.6,1],[6.55,1],[6.85,0]]),['.pn1','transform',[[.75,'scale(1)'],[.95,'scale(1.12)'],[1.2,'scale(1)'],[5.45,'scale(1)'],[5.65,'scale(1.12)'],[5.9,'scale(1)']]],op('.ok3',[[0,0],[2.1,0],[2.3,1],[6.4,1],[6.6,0]]),showAt('.ok3b',6.4),
+        ...tpT('t2',3.0),sel('.hs00',3.05),pulse('.pn0',3.05),showAt('.ok0',4.3),
+        ...tpT('t3',5.4)];}},
   /* 2.3 old furniture and old wallpaper go, then the dust, then the catalogue comes up */
   clean:{D:8.6,
     svg:()=>{const P=R;const wp=[.5,2.5,4.5,6.5,8.5].map((v,i)=>`<g class="wp${i}">${P.wallX(v,0,v+1.1,4,'wp')+P.wallY(v,0,v+1.1,4,'wp')}</g>`).join('');
